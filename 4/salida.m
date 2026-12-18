@@ -7,9 +7,7 @@ tablaSalidaCruda = datos{4};
 settings_S = ajustes{4};
 
 % Extraer los voltajes del cuerpo y la fuente
-VB_S = str2double(string(settings_S{19,3}));
-
-VS_S = str2double(string(settings_S{19,4}));
+[VB_S,VS_S] = nivelesTerminales(settings_S);
 
 % Calcular el voltaje fuente-cuerpo
 VSB_S = VS_S - VB_S;
@@ -164,7 +162,8 @@ for j = 1:M_S
 end
 
 % Graficar la frontera teorica
-plot(VDS_sat_teo,ID_limite*1e6,'k--o', ...
+fiables = VGS_activas>=.90-1e-6; % Se conserva el barrido de 0.80 V, sin marcar rodilla.
+plot(VDS_sat_teo(fiables),ID_limite(fiables)*1e6,'k--o', ...
     'LineWidth',2, ...
     'MarkerSize',7, ...
     'MarkerFaceColor','w', ...
@@ -179,7 +178,7 @@ ylabel('I_D [\muA]')
 
 title('Regiones de operacion del NFET')
 
-subtitle(sprintf('V_{SB} = %.2f V, V_{TH} = %.4f V', ...
+subtitle(sprintf('V_{SB} = %.2f V, Corte de referencia = %.4f V', ...
     VSB_S,VTH_S));
 
 % Identificacion de las regiones
@@ -313,3 +312,17 @@ disp(TablaSalida)
 rutaSalida = fullfile(root,'TablaSalida.xlsx');
 
 writetable(TablaSalida,rutaSalida);
+
+%% 4.9 Comprobar los puntos comunes sin interpolar entre barridos.
+pares = zeros(2*M_S,4);
+for j=1:M_S
+    for t=1:2
+        a = find(abs(VGS(:,t)-VGS_S(j))<1e-6);
+        b = find(abs(VDS_S(:,j)-VDS(t))<1e-6);
+        assert(isscalar(a) && isscalar(b))
+        pares(2*j-2+t,:) = [VGS_S(j),VDS(t),1e6*ID(a,t),1e6*ID_S(b,j)];
+    end
+end
+Cruce = array2table(pares,'VariableNames', ...
+    {'VGS_V','VDS_V','ID_transferencia_uA','ID_salida_uA'});
+writetable(Cruce,fullfile(root,'Cruce_barridos.xlsx'))

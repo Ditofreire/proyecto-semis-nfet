@@ -3,10 +3,7 @@ function R = early_nfet(archivo,ventana,out,grupo)
 T = readtable(archivo,'Sheet','Data','VariableNamingRule','preserve');
 S = readcell(archivo,'Sheet','Settings');
 % El orden de los terminales de Settings cambia entre grupos.
-nombres = string(S(14,2:5));
-niveles = str2double(string(S(19,2:5)));
-VS = niveles(nombres=="Source");
-VB = niveles(nombres=="Bulk");
+[VB,VS] = nivelesTerminales(S);
 assert(isscalar(VS) && isscalar(VB) && abs(VS-VB)<1e-6)
 VG = T{:,1:5:end} - VS;
 ID = T{:,4:5:end} * 1e6;
@@ -17,7 +14,7 @@ assert(all(isfinite([VG ID VD]),'all') && all(abs(VG-VG(1,:))<1e-6,'all'))
 % Comparar las mismas cuatro polarizaciones en ambos archivos.
 objetivo = [0.90; 1.00; 1.10; 1.20];
 tol = 1e-6;   % Excel guarda 0.65 V como 0.649999976... V.
-valores = nan(numel(objetivo),11);
+valores = nan(numel(objetivo),15);
 for j = 1:numel(objetivo)
     c = find(abs(VG(1,:)-objetivo(j))<tol);
     assert(isscalar(c),'No se encontro una unica curva para este VGS')
@@ -46,12 +43,24 @@ for j = 1:numel(objetivo)
     if q(1)>0 && q(2)>0, VA2=q(2)/q(1); end
     punto = find(abs(v-1.0)<tol);
     assert(isscalar(punto))
-    valores(j,:) = [VG(1,c),numel(x),m,b,R2,-b/m,VA,lambda,VA2,v(punto),i(punto)];
+    % Error estandar OLS condicional. No describe el error del instrumento.
+    sm = sqrt(sum((y-pred).^2)/(numel(x)-2)/sum((x-mean(x)).^2));
+    % Variar el inicio y conservar el signo del corte aun si es positivo.
+    cortes = nan(1,3);
+    iniciosVA = [.60 .70 .75];
+    for h = 1:numel(iniciosVA)
+        usar = v>=iniciosVA(h)-tol & v<=ventana(2)+tol;
+        ajuste = polyfit(v(usar),i(usar),1);
+        cortes(h) = -ajuste(2)/ajuste(1);
+    end
+    valores(j,:) = [VG(1,c),numel(x),m,b,R2,-b/m,VA,lambda,VA2, ...
+        v(punto),i(punto),sm,cortes];
     X{j} = x;
     Y{j} = y;
 end
 R = array2table(valores,'VariableNames',{'VGS_V','N','m_uS','b_uA','R2', ...
-    'corte_V','VA_V','lambda_invV','VA_sin_primero_V','VDS_punto_V','ID_punto_uA'});
+    'corte_V','VA_V','lambda_invV','VA_sin_primero_V','VDS_punto_V','ID_punto_uA', ...
+    'SE_m_uS','corte060_V','corte070_V','corte075_V'});
 writetable(R,fullfile(out,['early_' grupo '.xlsx']))
 trazar(X,Y,R,out,grupo)
 end

@@ -6,7 +6,12 @@ Caracterización experimental del NFET
    También puedes usar Ctrl+Enter por bloque, en orden, desde la configuración inicial.
    Visual Studio Code sirve para leer y editar los .m. Los cálculos se ejecutan en MATLAB.
 3. Los XLS originales del Grupo 1 deben estar en GRUPO1/GRUPO1/datos.
-   La lectura abre las hojas Data y Settings automáticamente.
+   Usa los nombres originales, incluidos los espacios y las extensiones dobles.
+   VDS1 0.05.xls.xls
+   VDS2 1.2.xls.xls
+   BULK.xls
+   GRUPO1.xls.xls
+   La lectura abre Data y Settings automáticamente. nivelesTerminales.m identifica cada terminal por nombre.
 4. Consulta las figuras y tablas generadas en código/resultados.
    Los ajustes y el parámetro de proceso se guardan en resultados/early_y_proceso.
 5. Para revisar la rodilla de forma interactiva, pon seleccionarRodillas = true.
@@ -26,3 +31,18 @@ En la sección 5, polyfit(x,y,1) devuelve [pendiente, ordenada] de la recta ID =
 El corte está en −b/a. Con a y b positivas, VA = b/a y lambda = 1/VA.
 La curva de 1,00 V del Grupo 1 tiene pendiente negativa, por lo que sus celdas de VA y lambda quedan vacías.
 Los scripts conservan las muestras originales. El ZIP de Overleaf lleva el LaTeX y sus figuras.
+
+Cómo interpretar las tablas de la revisión
+En 2, Tabla3 conserva la tangente de ID que pide la guía. El corte del segundo barrido
+depende de la última muestra. Umbrales_saturacion compara cuatro ajustes lineales
+de la raíz de ID, con los inicios entre 0.85 y 1.00 V. La referencia empieza en 0.90 V.
+En 3, Sensibilidad_cuerpo compara cinco formas de calcular el desplazamiento.
+En 4, Cruce_barridos compara solo muestras tomadas a los mismos voltajes.
+En 5, Rodillas95 usa los ajustes de salida para complementar la sección 4.
+Se trata del primer punto al 95 % de la recta de cada meseta. El archivo early_G1
+incluye el error estándar de la pendiente y los cortes con distintos inicios.
+En 6, proceso_G1 presenta el resultado con el umbral de saturación y con el corte
+de 50 mV. Ventanas_K compara la dispersión al variar el tramo de transferencia.
+Control_modelo_G1 usa los promedios de K y lambda de las tres curvas válidas.
+La columna de error es 100 por (modelo menos medición) dividido para la medición.
+Los XLS del laboratorio se conservan localmente y se requieren para ejecutar el proyecto.

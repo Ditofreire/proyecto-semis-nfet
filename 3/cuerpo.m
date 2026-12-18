@@ -58,11 +58,7 @@ for j = 1:M_B
 
     fila = filas_B(j);
 
-    VB_B(j) = str2double(string(settings_B{fila,2}));
-
-    VS_B(j) = str2double(string(settings_B{fila,3}));
-
-    VD_B(j) = str2double(string(settings_B{fila,5}));
+    [VB_B(j),VS_B(j),VD_B(j)] = nivelesTerminales(settings_B,fila);
 
 end
 
@@ -507,3 +503,22 @@ rutaCondiciones = fullfile(root, ...
     'Condiciones_BULK.xlsx');
 
 writetable(Condiciones_B,rutaCondiciones);
+
+%% 3.13 Comparar los cortes con el mismo criterio en ambos barridos.
+assert(numel(seleccion_B)==2 && all(abs(VSB_cuerpo(:)-[0;-.05])<1e-6))
+cortesB = zeros(5,2);
+for j=1:2
+    v = VGS_cuerpo(:,j);
+    i = ID_cuerpo(:,j);
+    idx = abs(v-.95)<1e-6 | abs(v-1)<1e-6;
+    tramo = v>=.85-1e-6 & v<=1.05+1e-6;
+    recta = polyfit(v(tramo),i(tramo),1);
+    vtEquipo = datos_B{seleccion_B(j)}.VT(1);
+    cortesB(:,j) = [VTH_B(j); v(idx)-i(idx)./gm_cuerpo(idx,j); ...
+                    -recta(2)/recta(1); vtEquipo];
+end
+metodo = ["gm maximo";"Tangente 0.95 V";"Tangente 1.00 V";"Recta 0.85 a 1.05 V";"VT instrumento"];
+CuerpoMetodos = table(metodo,cortesB(:,1),cortesB(:,2),1000*diff(cortesB,1,2), ...
+    'VariableNames',{'Metodo','VT0_V','VT_directa_V','Cambio_mV'});
+writetable(CuerpoMetodos,fullfile(root,'Sensibilidad_cuerpo.xlsx'))
+disp(CuerpoMetodos)
