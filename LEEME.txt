@@ -1,29 +1,172 @@
-Caracterización experimental del NFET
+CARACTERIZACIÓN EXPERIMENTAL DE UN NFET DE 3,3 V (GF180MCU)
+Laboratorio de Semiconductores, USFQ. Proyecto final.
+Autor: Gerardo Freire
 
-1. 
-2. Los XLS originales del Grupo 1 deben estar en GRUPO1/GRUPO1/datos.
-   Usa los nombres originales, incluidos los espacios y las extensiones dobles.
-   VDS1 0.05.xls.xls
-   VDS2 1.2.xls.xls
-   BULK.xls
-   GRUPO1.xls.xls
-   La lectura abre Data y Settings automáticamente. nivelesTerminales.m identifica cada terminal por nombre.
-3. Consulta las figuras y tablas generadas en código/resultados.
-   Los ajustes y el parámetro de proceso se guardan en resultados/early_y_proceso.
-4. Para revisar la rodilla de forma interactiva, pon seleccionarRodillas = true.
-   Haz clic para elegir la muestra más cercana o pulsa Enter para dejar la curva sin selección.
-   Los intervalos visuales del informe se justifican en el texto y no se exportan como puntos medidos.
-5. Para reproducir el anexo autorizado, pon ejecutarAnexo = true y usa el XLS original
-   Semis_Proyecto/GRUPO2/VDS_IDS_ULT@1.xls. El Grupo 2 solo se usa para Early.
+Este repositorio reproduce, a partir de los .xls originales del Keithley, las
+tablas y figuras del informe: transferencia y umbral, efecto de cuerpo, curvas
+de salida, voltaje de Early y parámetro de proceso K'n.
 
+
+======================================================================
+1. QUÉ NECESITAS
+======================================================================
+- MATLAB R2025a (la versión con la que se hizo el análisis).
+- Las funciones usadas son de MATLAB base (readtable, readcell, polyfit,
+  interp1, gradient, exportgraphics, ginput). No hay toolboxes especiales.
+- Los archivos de datos en la carpeta datos/ (ver sección 2).
+
+
+======================================================================
+2. ESTRUCTURA DEL REPOSITORIO
+======================================================================
+  ejecutar.m              <- el ÚNICO archivo que abres y corres
+  leer_datos.m            lee las hojas Data y Settings de cada .xls
+  nivelesTerminales.m     identifica Bulk/Source/Drain por nombre
+  guardarFigura.m         exporta cada figura en PDF y PNG
+  1/                      configuración experimental (solo texto)
+  2/transferencia.m       gm, máximo de gm, corte de la tangente, ajuste de sqrt(ID)
+  3/cuerpo.m              efecto de cuerpo a VDS fijo
+  4/salida.m              familia ID-VDS, VOV y frontera VDS = VOV
+  5/early.m               ajustes lineales, VA, lambda y V95
+  5/early_nfet.m          función que hace el ajuste (la llama early.m)
+  5/anexo_grupo2.m        anexo: Early con el Grupo 2
+  6/proceso.m             parámetro de proceso K'n
+  datos/
+    GRUPO1/
+      VDS1 0.05.xls.xls
+      VDS2 1.2.xls.xls
+      BULK.xls
+      GRUPO1.xls.xls
+    GRUPO2/
+      VDS_IDS_ULT@1.xls   (solo se usa en el anexo)
+  resultados/             se crea sola al ejecutar
+
+IMPORTANTE: no renombres los .xls. Los nombres originales (con espacios y
+doble extensión .xls.xls) están escritos tal cual en leer_datos.m.
+Los scripts solo LEEN los datos, nunca los modifican.
+
+
+======================================================================
+3. CÓMO CORRERLO
+======================================================================
+1) Descarga el repositorio (Code > Download ZIP) y descomprímelo.
+   Comprueba que datos/GRUPO1 tiene los cuatro .xls.
+2) Abre ejecutar.m en MATLAB. Si MATLAB pregunta, elige "Change Folder".
+3) Pulsa Run. También puedes usar Ctrl+Enter por bloque, en orden, desde
+   la primera sección.
+
+Al terminar, la consola muestra los umbrales, las tablas de Early y de K'n,
+y aparece la carpeta resultados/.
+
+
+======================================================================
+4. QUÉ SALE Y DÓNDE
+======================================================================
+resultados/figuras/            PDF y PNG de cada figura (ID_VGS, gm_VGS,
+                               transferencia, umbral_sat, BULK_completo,
+                               cuerpo, VTH_cuerpo, VTH_VSB, ID_VDS, salida,
+                               salida_comparacion)
+resultados/Tabla3.xlsx         transferencia: gm máx, VGS, ID y corte de la
+                               tangente de ID (Tabla 2 del informe)
+resultados/Umbrales_saturacion.xlsx   ajustes de sqrt(ID), cuatro ventanas
+resultados/Tabla5.xlsx         efecto de cuerpo (Tabla 4 del informe)
+resultados/Sensibilidad_cuerpo.xlsx   cinco formas de calcular el cambio de VTH
+resultados/TablaSalida.xlsx    curvas de salida y VOV
+resultados/Cruce_barridos.xlsx transferencia vs salida en los mismos voltajes
+resultados/Rodillas95.xlsx     V95: primer VDS con ID >= 95 % de la meseta
+resultados/early_y_proceso/    ajustes de Early del Grupo 1 y
+                               proceso_G1.xlsx   (K'n, Tabla 7 del informe)
+                               Ventanas_K.xlsx   (K'n con cada ventana de sqrt(ID))
+                               Control_modelo_G1.xlsx (curva de control)
+
+La carpeta resultados/ no se sube a GitHub (está en .gitignore): se genera
+al ejecutar.
+
+
+======================================================================
+5. CON QUÉ PUEDES JUGAR
+======================================================================
+ejecutar.m
+  seleccionarRodillas = false
+      Con true, en cada curva de salida haces clic sobre la rodilla (o Enter
+      para dejarla sin selección). Es solo exploración: los intervalos del
+      informe son lecturas visuales y no se exportan como puntos medidos.
+  ejecutarAnexo = false
+      Con true repite el ajuste de Early con el Grupo 2. Necesita
+      datos/GRUPO2/VDS_IDS_ULT@1.xls.
+
+5/early.m
+  ventana = [0.65 1.20]
+      Rango de VDS del ajuste lineal ID = a*VDS + b. Prueba [0.70 1.20] y
+      mira cómo se mueve VA varios voltios. Esa es la sensibilidad que se
+      discute en el informe.
+
+5/early_nfet.m
+  objetivo = [0.90; 1.00; 1.10; 1.20]
+      Curvas de VGS que se ajustan. Deben existir entre las 13 del archivo.
+  iniciosVA = [.60 .70 .75]
+      Inicios usados en la prueba de sensibilidad de VA.
+
+2/transferencia.m (sección 2.10)
+  inicios = [0.85; 0.90; 0.95; 1.00]
+      Inicios de las ventanas del ajuste de sqrt(ID); el final queda en 1,20 V.
+  refSat = find(abs(inicios-0.90)<1e-6)
+      Elige la ventana de REFERENCIA. De ahí sale VTH_sat (0,6298 V), que usa
+      6/proceso.m. Si cambias el 0.90, deja ese mismo valor dentro de
+      "inicios", porque si no refSat queda vacío y da error.
+
+3/cuerpo.m (sección 3.13)
+  tramo = v>=.85 & v<=1.05
+      Ventana de la recta ajustada para comparar el cambio de VTH.
+
+4/salida.m (sección 4.5)
+  fiables = VGS_activas>=.90
+      Curvas que llevan marcador de VDS = VOV en la figura de regiones.
+
+6/proceso.m
+  WL = 1
+      Relación W/L del dispositivo.
+  El punto de operación es VDS = 1,00 V (fijado en early_nfet.m con
+  find(abs(v-1.0)<tol)).
+
+Experimento sugerido: cambia el umbral y mira K'n. proceso.m calcula K'n con
+tres umbrales: el de sqrt(ID) (VTH_sat), el corte a 50 mV (VTH(1)) y las
+cuatro ventanas de Umbrales. Compara las columnas Kn_sat_uA_V2 y
+Kn_ref_uA_V2 de proceso_G1.xlsx.
+
+
+======================================================================
+6. LÍMITES
+======================================================================
+El código está escrito para ESTAS mediciones y tiene verificaciones
+(assert) que se detienen si cambia la forma de los datos:
+  - transferencia: exactamente VDS = 0,05 V y 1,20 V, con VSB = 0
+  - cuerpo: exactamente dos curvas a VDS fijo, VSB = 0 y -0,05 V
+  - salida y Early: 13 curvas de 25 puntos cada una
+Si cargas otras mediciones, esos mensajes te avisan dónde se rompe.
+No se aplica suavizado: se conservan los signos, los saltos de corriente y
+las muestras originales.
+
+
+======================================================================
+7. PROBLEMAS COMUNES
+======================================================================
+- "Faltan los datos...": revisa que los .xls estén en datos/GRUPO1 y que
+  conserven sus nombres originales.
+- Error al escribir un .xlsx: cierra en Excel los archivos de resultados/.
+- "Revisar region de operacion" (6/proceso.m): falla si algún VOV <= 0 o
+  VOV > VDS. Pasa cuando subes el umbral por encima de VGS en una curva.
+- Con seleccionarRodillas = true se abren figuras y el script espera tu clic.
+
+
+
+======================================================================
+8. MAPA CARPETA - SECCIÓN DEL INFORME
+======================================================================
 Carpeta 1: configuración experimental.
-Carpeta 2: diferencias finitas para g_m, máximo y corte de la tangente.
+Carpeta 2: diferencias finitas para gm, máximo y corte de la tangente.
 Carpeta 3: comparación de cuerpo a VDS fijo y repetición del método de umbral.
-Carpeta 4: familia ID–VDS y frontera teórica VDS = VOV.
-Carpeta 5: selección de muestras de saturación, ajuste de rectas y cálculo de VA y lambda.
-Carpeta 6: cálculo de K_n de proceso a partir de ID, VTH y lambda del Grupo 1.
-
-En la sección 5, polyfit(x,y,1) devuelve [pendiente, ordenada] de la recta ID = a·VDS + b.
-El corte está en −b/a. Con a y b positivas, VA = b/a y lambda = 1/VA.
-La curva de 1,00 V del Grupo 1 tiene pendiente negativa, por lo que sus celdas de VA y lambda quedan vacías.
-Los scripts conservan las muestras originales. El ZIP de Overleaf lleva el LaTeX y sus figuras.
+Carpeta 4: familia ID-VDS y frontera teórica VDS = VOV.
+Carpeta 5: selección de muestras de saturación, ajuste de rectas, VA y lambda.
+Carpeta 6: cálculo de K'n de proceso a partir de ID, VTH y lambda del Grupo 1.
+El ZIP de Overleaf lleva el LaTeX y sus figuras.
