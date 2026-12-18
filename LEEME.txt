@@ -1,0 +1,28 @@
+Caracterización experimental del NFET
+
+1. Guarda la carpeta código dentro de proyectoSemis, junto a GRUPO1 y Semis_Proyecto.
+   Si la guardas en otro sitio, ajusta raizProyecto en ejecutar.m.
+2. Abre ejecutar.m en MATLAB R2025a. El botón Run ejecuta todo de principio a fin.
+   También puedes usar Ctrl+Enter por bloque, en orden, desde la configuración inicial.
+   Visual Studio Code sirve para leer y editar los .m. Los cálculos se ejecutan en MATLAB.
+3. Los XLS originales del Grupo 1 deben estar en GRUPO1/GRUPO1/datos.
+   La lectura abre las hojas Data y Settings automáticamente.
+4. Consulta las figuras y tablas generadas en código/resultados.
+   Los ajustes y el parámetro de proceso se guardan en resultados/early_y_proceso.
+5. Para revisar la rodilla de forma interactiva, pon seleccionarRodillas = true.
+   Haz clic para elegir la muestra más cercana o pulsa Enter para dejar la curva sin selección.
+   Los intervalos visuales del informe se justifican en el texto y no se exportan como puntos medidos.
+6. Para reproducir el anexo autorizado, pon ejecutarAnexo = true y usa el XLS original
+   Semis_Proyecto/GRUPO2/VDS_IDS_ULT@1.xls. El Grupo 2 solo se usa para Early.
+
+Carpeta 1: configuración experimental.
+Carpeta 2: diferencias finitas para g_m, máximo y corte de la tangente.
+Carpeta 3: comparación de cuerpo a VDS fijo y repetición del método de umbral.
+Carpeta 4: familia ID–VDS y frontera teórica VDS = VOV.
+Carpeta 5: selección de muestras de saturación, ajuste de rectas y cálculo de VA y lambda.
+Carpeta 6: cálculo de K_n de proceso a partir de ID, VTH y lambda del Grupo 1.
+
+En la sección 5, polyfit(x,y,1) devuelve [pendiente, ordenada] de la recta ID = a·VDS + b.
+El corte está en −b/a. Con a y b positivas, VA = b/a y lambda = 1/VA.
+La curva de 1,00 V del Grupo 1 tiene pendiente negativa, por lo que sus celdas de VA y lambda quedan vacías.
+Los scripts conservan las muestras originales. El ZIP de Overleaf lleva el LaTeX y sus figuras.

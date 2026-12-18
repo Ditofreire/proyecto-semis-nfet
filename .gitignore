@@ -1,0 +1,9 @@
+resultados/
+*.asv
+*.xls
+*.xlsx
+*.csv
+*.mat
+*.bmp
+*.png
+*.pdf
