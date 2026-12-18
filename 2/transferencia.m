@@ -192,7 +192,6 @@ end
 
 disp('Voltajes umbral extraidos [V]')
 disp(VTH)
-disp('Voltaje de umbral conocido. Soy el exito!!!\n')
 %% 2.7 Graficas de extraccion del VTH
 
 fig3 = figure('Color','w', ...

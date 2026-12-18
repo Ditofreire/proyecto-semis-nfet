@@ -1,7 +1,7 @@
 %% 4.1 Extraccion de datos de las caracteristicas de salida
 
 % Recuperar la tabla del cuarto archivo
-salida = datos{4};
+tablaSalidaCruda = datos{4};
 
 % Recuperar las condiciones de polarizacion
 settings_S = ajustes{4};
@@ -15,11 +15,11 @@ VS_S = str2double(string(settings_S{19,4}));
 VSB_S = VS_S - VB_S;
 
 % Extraer las columnas de interes
-VG_S = salida{:,1:5:end};
+VG_S = tablaSalidaCruda{:,1:5:end};
 
-ID_S = salida{:,4:5:end};
+ID_S = tablaSalidaCruda{:,4:5:end};
 
-VD_S = salida{:,5:5:end};
+VD_S = tablaSalidaCruda{:,5:5:end};
 
 % Calcular diferencias de potencial
 VGS_S = VG_S(1,:) - VS_S;
